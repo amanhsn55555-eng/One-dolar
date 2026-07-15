@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>تطبيق ميسو الاستثماري</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: #0b0f1a;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      height: 100vh;
+      overflow: hidden;
+      padding: 0;
+      margin: 0;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 430px;
+      height: 100vh;
+      max-height: 932px;
+      background: #11151f;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 0 30px rgba(0, 0, 0, 0.8);
+      overflow: hidden;
+    }
+
+    .content-area {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      background: #0e121c;
+    }
+
+    /* شاشة الترحيب بالصورة */
+    .splash-screen {
+      position: absolute;
+      inset: 0;
+      background: #0a0e17;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 20;
+      transition: opacity 0.3s ease;
+    }
+    .splash-screen.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .splash-screen img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* iframe */
+    .iframe-wrapper {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background: #10141e;
+      z-index: 10;
+    }
+    .iframe-wrapper iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: #10141e;
+      display: block;
+    }
+
+    /* شريط الأيقونات السفلي */
+    .bottom-nav {
+      background: #181e2b;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border-top: 1px solid #2a3344;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 8px 8px 12px;
+      flex-shrink: 0;
+      height: 70px;
+      position: relative;
+      z-index: 30;
+      box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.4);
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: none;
+      color: #8895b0;
+      font-size: 11px;
+      gap: 4px;
+      padding: 6px 10px;
+      border-radius: 12px;
+      transition: all 0.15s ease;
+      cursor: pointer;
+      min-width: 56px;
+      position: relative;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .nav-item:active {
+      transform: scale(0.92);
+      background: #2a3446;
+    }
+    .nav-item .icon {
+      font-size: 24px;
+      line-height: 1;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+    }
+    .nav-item .label {
+      font-weight: 500;
+      letter-spacing: 0.3px;
+      font-size: 10px;
+      opacity: 0.8;
+    }
+
+    .nav-item.active {
+      color: #6dafff;
+    }
+    .nav-item.active .icon {
+      filter: drop-shadow(0 0 6px #3f8eff);
+    }
+
+    @media (max-width: 480px) {
+      .bottom-nav {
+        padding: 6px 4px 10px;
+        height: 64px;
+      }
+      .nav-item {
+        min-width: 48px;
+        padding: 4px 6px;
+      }
+      .nav-item .icon {
+        font-size: 22px;
+      }
+    }
+
+    /* === بنرات إعلانية خاصة بتطبيق ميسو (تظهر فقط في الرئيسية) === */
+    .banner-container {
+      position: absolute;
+      bottom: 80px;
+      left: 0;
+      right: 0;
+      z-index: 25;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 0 12px;
+      pointer-events: none;
+    }
+    .banner-item {
+      background: linear-gradient(145deg, #1e2a3a, #14202e);
+      border-radius: 16px;
+      padding: 14px 16px;
+      width: 100%;
+      max-width: 380px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.6);
+      border: 1px solid #2e405a;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      backdrop-filter: blur(4px);
+      pointer-events: auto;
+      transition: transform 0.2s;
+      color: #e8edf5;
+    }
+    .banner-item:active {
+      transform: scale(0.97);
+    }
+    .banner-icon {
+      font-size: 32px;
+      background: #1f3145;
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.6);
+    }
+    .banner-content {
+      flex: 1;
+    }
+    .banner-title {
+      font-weight: 700;
+      font-size: 16px;
+      color: #ffd966;
+      letter-spacing: 0.3px;
+      margin-bottom: 4px;
+    }
+    .banner-desc {
+      font-size: 12px;
+      color: #b0c8e0;
+      opacity: 0.9;
+    }
+    .banner-cta {
+      background: #f5b042;
+      color: #0b0f1a;
+      padding: 6px 16px;
+      border-radius: 30px;
+      font-weight: 700;
+      font-size: 13px;
+      box-shadow: 0 4px 12px rgba(245, 176, 66, 0.3);
+      border: none;
+      cursor: pointer;
+      pointer-events: auto;
+      transition: 0.2s;
+    }
+    .banner-cta:active {
+      transform: scale(0.92);
+      opacity: 0.8;
+    }
+
+    .banner-container.hidden-banners {
+      display: none;
+    }
+
+    /* صفحة الرئيسية المخصصة (بدون iframe) */
+    .home-page {
+      position: absolute;
+      inset: 0;
+      z-index: 15;
+      background: #0e121c;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      color: white;
+      overflow-y: auto;
+    }
+    .home-page.hidden-home {
+      display: none;
+    }
+
+    .home-title {
+      font-size: 28px;
+      font-weight: 700;
+      color: #ffd966;
+      margin-bottom: 8px;
+      text-shadow: 0 0 20px rgba(255, 217, 102, 0.2);
+    }
+    .home-sub {
+      font-size: 16px;
+      color: #b0c8e0;
+      margin-bottom: 30px;
+      text-align: center;
+    }
+
+    /* بطاقات إعلانية داخل الصفحة الرئيسية */
+    .home-banner {
+      background: linear-gradient(145deg, #1a2538, #0f1825);
+      border-radius: 20px;
+      padding: 20px;
+      width: 100%;
+      max-width: 360px;
+      margin-bottom: 16px;
+      border: 1px solid #2e405a;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+      transition: 0.2s;
+      cursor: pointer;
+    }
+    .home-banner:active {
+      transform: scale(0.97);
+    }
+    .home-banner .banner-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 6px;
+    }
+    .home-banner .banner-icon-lg {
+      font-size: 40px;
+      background: #1f3145;
+      width: 60px;
+      height: 60px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .home-banner .banner-title-lg {
+      font-size: 18px;
+      font-weight: 700;
+      color: #ffd966;
+    }
+    .home-banner .banner-desc-lg {
+      font-size: 14px;
+      color: #b0c8e0;
+      margin-top: 4px;
+      padding-right: 10px;
+    }
+    .home-banner .banner-btn {
+      margin-top: 12px;
+      background: #f5b042;
+      color: #0b0f1a;
+      padding: 8px 24px;
+      border-radius: 30px;
+      font-weight: 700;
+      border: none;
+      font-size: 14px;
+      cursor: pointer;
+      transition: 0.2s;
+      width: fit-content;
+    }
+    .home-banner .banner-btn:active {
+      transform: scale(0.92);
+      opacity: 0.8;
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-container" id="app">
+
+  <div class="content-area" id="contentArea">
+
+    <!-- شاشة الصورة الأولية -->
+    <div class="splash-screen" id="splashScreen">
+      <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400' viewBox='0 0 400 400'%3E%3Crect width='400' height='400' fill='%23111822'/%3E%3Ctext x='50' y='190' font-family='Arial' font-size='34' fill='%236dafff' textLength='300' lengthAdjust='spacing'%3Eميسو%3C/text%3E%3Ctext x='70' y='250' font-family='Arial' font-size='22' fill='%23b8d0f0'%3Eالاستثمار الذكي%3C/text%3E%3C/svg%3E"
+           alt="شعار ميسو"
+           style="width:100%; height:100%; object-fit: cover; background: #0a0e17;">
+    </div>
+
+    <!-- الصفحة الرئيسية المخصصة (بدون رابط خارجي) -->
+    <div class="home-page" id="homePage">
+      <div class="home-title">🌟 ميسو للاستثمار</div>
+      <div class="home-sub">استثمر بذكاء مع أفضل العوائد</div>
+
+      <!-- بنر إعلاني 1 -->
+      <div class="home-banner" onclick="window.open('https://misu-invest.com', '_blank')">
+        <div class="banner-header">
+          <div class="banner-icon-lg">🚀</div>
+          <div>
+            <div class="banner-title-lg">انطلق مع ميسو</div>
+            <div class="banner-desc-lg">استثمر الآن واحصل على عوائد تصل إلى 25%</div>
+          </div>
+        </div>
+        <button class="banner-btn" onclick="event.stopPropagation(); window.open('https://misu-invest.com', '_blank');">افتح التطبيق</button>
+      </div>
+
+      <!-- بنر إعلاني 2 -->
+      <div class="home-banner" onclick="window.open('https://misu-invest.com/offers', '_blank')">
+        <div class="banner-header">
+          <div class="banner-icon-lg">🎁</div>
+          <div>
+            <div class="banner-title-lg">عرض خاص</div>
+            <div class="banner-desc-lg">مكافأة 10% على أول إيداع</div>
+          </div>
+        </div>
+        <button class="banner-btn" onclick="event.stopPropagation(); window.open('https://misu-invest.com/offers', '_blank');">احصل على العرض</button>
+      </div>
+
+      <!-- بنر إعلاني 3 -->
+      <div class="home-banner" onclick="window.open('https://misu-invest.com/referral', '_blank')">
+        <div class="banner-header">
+          <div class="banner-icon-lg">👥</div>
+          <div>
+            <div class="banner-title-lg">دعوة الأصدقاء</div>
+            <div class="banner-desc-lg">اربح 5% من استثمارات من تدعوهم</div>
+          </div>
+        </div>
+        <button class="banner-btn" onclick="event.stopPropagation(); window.open('https://misu-invest.com/referral', '_blank');">ادعُ الآن</button>
+      </div>
+    </div>
+
+    <!-- iframe لباقي الصفحات -->
+    <div class="iframe-wrapper" id="iframeWrapper">
+      <iframe id="mainFrame" src="about:blank" loading="lazy"></iframe>
+    </div>
+
+  </div>
+
+  <!-- الأيقونات السفلية -->
+  <div class="bottom-nav" id="bottomNav">
+    <button class="nav-item active" data-page="home" data-label="الرئيسية">
+      <span class="icon">🏠</span>
+      <span class="label">الرئيسية</span>
+    </button>
+    <button class="nav-item" data-url="https://amanhsn55555-eng.github.io/Mrkt-dilar/" data-label="المتجر">
+      <span class="icon">🛍️</span>
+      <span class="label">المتجر</span>
+    </button>
+    <button class="nav-item" data-url="https://amanhsn55555-eng.github.io/Dolar-adad/" data-label="العداد">
+      <span class="icon">🔢</span>
+      <span class="label">العداد</span>
+    </button>
+    <button class="nav-item" data-url="https://amanhsn55555-eng.github.io/Log-dlr/" data-label="المحفضه">
+      <span class="icon">🧑‍🧒 </span>
+      <span class="label">حسابي</span>
+    </button>
+    <button class="nav-item" data-url="https://amanhsn55555-eng.github.io/Grf-dolar/" data-label="الغرف">
+      <span class="icon">🛋️</span>
+      <span class="label">الغرف</span>
+    </button>
+  </div>
+</div>
+
+<script>
+  (function() {
+    'use strict';
+
+    const splash = document.getElementById('splashScreen');
+    const iframe = document.getElementById('mainFrame');
+    const iframeWrapper = document.getElementById('iframeWrapper');
+    const homePage = document.getElementById('homePage');
+    const navItems = document.querySelectorAll('.nav-item');
+
+    let currentPage = 'home'; // 'home' or 'iframe'
+    let currentUrl = '';
+    let isSplashVisible = true;
+
+    // عرض الصفحة الرئيسية (بنرات إعلانية فقط)
+    function showHome(updateHistory = true) {
+      homePage.classList.remove('hidden-home');
+      iframeWrapper.style.display = 'none';
+      currentPage = 'home';
+      currentUrl = '';
+
+      // تحديث active للأيقونات
+      navItems.forEach(btn => {
+        if (btn.getAttribute('data-page') === 'home') {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+        }
+      });
+
+      if (isSplashVisible) {
+        splash.classList.add('hidden');
+        isSplashVisible = false;
+      }
+
+      if (updateHistory) {
+        try {
+          const state = { page: 'home', timestamp: Date.now() };
+          history.pushState(state, '', '#');
+        } catch (e) {}
+      }
+    }
+
+    // عرض صفحة iframe
+    function showIframe(url, updateHistory = true) {
+      if (!url) return;
+      if (iframe.src === url && currentPage === 'iframe') return;
+
+      iframe.src = url;
+      iframeWrapper.style.display = 'block';
+      homePage.classList.add('hidden-home');
+      currentPage = 'iframe';
+      currentUrl = url;
+
+      navItems.forEach(btn => {
+        const btnUrl = btn.getAttribute('data-url');
+        if (btnUrl === url) {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+        }
+      });
+
+      if (isSplashVisible) {
+        splash.classList.add('hidden');
+        isSplashVisible = false;
+      }
+
+      if (updateHistory) {
+        try {
+          const state = { url: url, timestamp: Date.now() };
+          history.pushState(state, '', '#');
+        } catch (e) {}
+      }
+    }
+
+    // ---- معالج النقر على الأيقونات ----
+    navItems.forEach(btn => {
+      btn.addEventListener('click', function(e) {
+        e.preventDefault();
+        const page = this.getAttribute('data-page');
+        const url = this.getAttribute('data-url');
+
+        if (page === 'home') {
+          showHome(true);
+        } else if (url) {
+          showIframe(url, true);
+        }
+      });
+    });
+
+    // ---- إخفاء الصورة بعد 4 ثواني ----
+    setTimeout(() => {
+      if (!splash.classList.contains('hidden')) {
+        splash.classList.add('hidden');
+        isSplashVisible = false;
+        // نعرض الصفحة الرئيسية بشكل افتراضي
+        showHome(false);
+      }
+    }, 4000);
+
+    // ---- معالج زر الرجوع (popstate) ----
+    window.addEventListener('popstate', function(event) {
+      if (event.state) {
+        if (event.state.page === 'home') {
+          showHome(false);
+        } else if (event.state.url) {
+          showIframe(event.state.url, false);
+        } else {
+          showHome(false);
+        }
+      } else {
+        // إذا لم يكن هناك state نذهب للرئيسية
+        showHome(false);
+      }
+    });
+
+    // ---- عند التحميل الأولي ----
+    window.addEventListener('load', function() {
+      // نضع الحالة الأولية
+      try {
+        history.replaceState({ page: 'home', timestamp: Date.now() }, '', '#');
+      } catch (e) {}
+
+      // نعرض الرئيسية فوراً بعد 100ms إذا لم تختفي الصورة
+      setTimeout(() => {
+        if (!iframe.src || iframe.src === 'about:blank') {
+          showHome(false);
+        }
+      }, 100);
+    });
+
+    console.log('✅ تطبيق ميسو - الرئيسية تعرض بنرات إعلانية فقط بدون رابط');
+  })();
+</script>
+
+</body>
+</html>
